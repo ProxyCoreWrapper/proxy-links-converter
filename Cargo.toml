@@ -1,0 +1,11 @@
+[package]
+name = "proxy-links-exporter"
+version = "0.1.0"
+edition = "2024"
+description = "Export proxy links from xray-core and sing-box configurations"
+license = "MIT OR Apache-2.0"
+
+[dependencies]
+serde = { version = "1.0.228", features = ["derive"] }
+serde_json = "1.0.145"
+urlencoding = "2.1.3"
