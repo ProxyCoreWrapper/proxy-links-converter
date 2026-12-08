@@ -1,64 +1,45 @@
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct ExportedLink {
-    pub tag: Option<String>,
-    pub uri: String,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct ExportResult {
-    pub inbounds: Vec<ExportedLink>,
-    pub outbounds: Vec<ExportedLink>,
-    pub warnings: Vec<ExportWarning>,
-}
-
-impl ExportResult {
-    pub fn new() -> Self {
-        Self {
-            inbounds: Vec::new(),
-            outbounds: Vec::new(),
-            warnings: Vec::new(),
-        }
-    }
-}
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum ExportWarning {
-    Unsupported {
+pub enum ResultItem {
+    Link {
         tag: Option<String>,
+        uri: String,
     },
-    Malformed {
+    Warning {
         tag: Option<String>,
         message: String,
     },
 }
 
-impl ExportWarning {
-    pub fn tag(&self) -> Option<&str> {
-        match self {
-            Self::Unsupported { tag } | Self::Malformed { tag, .. } => tag.as_deref(),
-        }
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct ExportResult {
+    pub inbounds: Vec<ResultItem>,
+    pub outbounds: Vec<ResultItem>,
+}
+
+impl ExportResult {
+    pub fn new() -> Self {
+        Self::default()
     }
 }
 
-impl std::fmt::Display for ExportWarning {
-    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        match self {
-            Self::Unsupported { tag } => {
-                write_warning(formatter, tag.as_deref(), "unsupported protocol")
-            }
-            Self::Malformed { tag, message } => write_warning(formatter, tag.as_deref(), message),
-        }
-    }
-}
-
-fn write_warning(
-    formatter: &mut std::fmt::Formatter<'_>,
-    tag: Option<&str>,
-    message: &str,
-) -> std::fmt::Result {
-    write!(formatter, "entry")?;
-    if let Some(tag) = tag {
-        write!(formatter, " '{tag}'")?;
-    }
-    write!(formatter, ": {message}")
+#[derive(Clone, Copy, Default)]
+pub struct UserData<'a> {
+    /// Prepended to a generated URI fragment.
+    pub name: Option<&'a str>,
+    /// Prepended to a generated URI fragment after `name`.
+    pub email: Option<&'a str>,
+    /// Optional template used to generate a URI fragment label.
+    ///
+    /// Supported placeholders are `{proto}`, `{port}`, `{transport}`,
+    /// `{security}`, `{encryption}`, `{user_name}`, and
+    /// `{user_email}`. The encryption placeholder expands to `Encrypted` for a
+    /// configured non-`none` encryption value and `Not Encrypted` for `none` or
+    /// when encryption is absent.
+    pub fragment_pattern: Option<&'a str>,
+    /// Overrides a VLESS UUID or SOCKS/HTTP username.
+    pub id: Option<&'a str>,
+    /// Overrides a SOCKS/HTTP password.
+    pub password: Option<&'a str>,
+    /// Overrides a VLESS flow.
+    pub flow: Option<&'a str>,
 }
