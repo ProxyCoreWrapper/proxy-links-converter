@@ -1,6 +1,6 @@
 [package]
 name = "proxy-links-converter"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 description = "Convert proxy links from and to xray-core and sing-box configurations"
 license = "MIT OR Apache-2.0"
